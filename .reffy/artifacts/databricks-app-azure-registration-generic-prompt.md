@@ -4,7 +4,7 @@ Share this prompt with participating FDEs. Supply the existing registration's te
 
 ## Before running the prompt
 
-Place the supplied values in an existing ignored environment file or another approved private credential source that the coding agent can read locally. Preserve any existing `.env` entries. For Metric View Hub, the variable names are:
+Place the supplied values in an existing ignored environment file or another approved private credential source that the coding agent can read locally. Preserve any existing `.env` entries. Use the app's existing server variable names, or these suggested names if it has no Graph configuration yet:
 
 ```dotenv
 MICROSOFT_GRAPH_TENANT_ID=<shared-directory-tenant-id>
@@ -22,15 +22,15 @@ The FDE's Databricks email must resolve to their Microsoft user in the shared re
 
 > Connect my existing deployed Databricks App `<APP_NAME>` in profile `<DATABRICKS_PROFILE>`, deployment target `<DEPLOYMENT_TARGET>`, to the existing shared Microsoft Entra (Azure) app registration. This request authorizes provisioning the missing app-specific Databricks secret scope/key, attaching the secret resource, updating the app's configuration and photo integration as needed, and deploying this app to that selected environment for the test. Use the Databricks core, Apps, and secret-management skills. Pass the selected profile explicitly on workspace commands; do not infer another profile or target.
 >
-> Inspect the app's source, deployment configuration, current resources, and secret metadata first. Read the supplied tenant ID, client ID, and client-secret value from `<CREDENTIAL_SOURCE>` without printing credentials or changing that source. Reuse this registration and its existing permissions.
+> Work in my app's repository and selected workspace. Discover its framework, source, deployment configuration, current resources, routes, and secret metadata first. This prompt is self-contained; it does not require access to the prompt author's app or repository. Read the supplied tenant ID, client ID, and client-secret value from `<CREDENTIAL_SOURCE>` without printing credentials or changing that source. Reuse this registration and its existing permissions.
 >
 > Reuse or create the dedicated Databricks-backed scope `<SECRET_SCOPE>` and key `<SECRET_KEY>` in my selected workspace. Upload a missing client secret privately through standard input or an approved equivalent. Preserve an existing key; if it cannot be verified as the intended credential, report the conflict before replacing it. Do not retrieve or display stored secret values as a verification step.
 >
-> Bind it as app resource `<APP_SECRET_RESOURCE>` with `READ` permission for the app service principal and verify the resulting scope access. Set tenant/client IDs as server configuration and inject the client secret through the resource reference. Use the app's actual variable names; Metric View Hub uses `MICROSOFT_GRAPH_TENANT_ID`, `MICROSOFT_GRAPH_CLIENT_ID`, and `MICROSOFT_GRAPH_CLIENT_SECRET`. In `app.yaml`, reference the resource with `valueFrom`; use the corresponding syntax in the maintained deployment configuration. Preserve all existing resource bindings and other environments. When updating resources through the Apps API, merge the current resource list before submitting it because the list is replaced wholesale.
+> Bind it as app resource `<APP_SECRET_RESOURCE>` with `READ` permission for the app service principal and verify the resulting scope access. Set tenant/client IDs as server configuration and inject the client secret through the resource reference. Reuse the app's actual server variable names, or introduce `MICROSOFT_GRAPH_TENANT_ID`, `MICROSOFT_GRAPH_CLIENT_ID`, and `MICROSOFT_GRAPH_CLIENT_SECRET` if none exist. In `app.yaml`, reference the resource with `valueFrom`; use the corresponding syntax in the maintained deployment configuration. Preserve all existing resource bindings and other environments. When updating resources through the Apps API, merge the current resource list before submitting it because the list is replaced wholesale.
 >
 > Reuse the existing photo feature if present. Otherwise add a minimal server-side photo endpoint and display it in the app. Acquire a Graph application token using client credentials and `https://graph.microsoft.com/.default`, then request `/v1.0/users/{id-or-userPrincipalName}/photo/$value`. Derive the target from the authenticated Databricks user's trusted forwarded identity; keep tokens and the secret on the server. Do not accept an arbitrary browser-supplied target or hardcode the credential owner's email. If the Databricks email does not resolve in the Microsoft tenant, report the identity-mapping issue.
 >
-> Run the applicable project and deployment validation, deploy the selected app, and wait for successful startup. Check an existing read-only app API for regressions. For Metric View Hub, check `/api/me`, `/api/proposals`, and `/api/microsoft/profile/photo`, then have me open `/profile` in my authenticated browser to confirm it displays my own photo. For another app, use its actual routes. Report browser confirmation as pending until observed or confirmed by me.
+> Run the applicable project and deployment validation, deploy the selected app, and wait for successful startup. Choose an existing read-only API or page from this app to check for regressions. Make an authenticated request to the photo endpoint you discovered or added, then provide the deployed page URL where I can confirm my own photo in my authenticated browser. Use routes verified in this app's source; do not assume any particular API or page paths already exist. Report browser confirmation as pending until observed or confirmed by me.
 >
 > Report secret storage/binding, token acquisition, photo API response, and visible photo confirmation separately. A successful photo check requires image bytes with an image content type, not a login page, placeholder, or initials. Distinguish credential failures, Graph permission denial, identity mismatch, and unavailable photos where diagnostics allow. Do not claim success from a missing-photo fallback. Record the selected workspace, app URL, scope/key/resource references, checks, and outstanding limitations without secret values.
 
@@ -38,7 +38,7 @@ The FDE's Databricks email must resolve to their Microsoft user in the shared re
 
 A photo displayed from Graph verifies that the deployed app can use the shared registration credential and access that user's photo. This is an **app-only connection test**. Microsoft delegated sign-in, `/me`, and redirect URI registration belong to the separate delegated-connection work.
 
-Metric View Hub previously returned photo HTTP 200 while profile text returned HTTP 403 in both dev and BA. Profile text permission denial does not invalidate a successful photo test. Its current photo adapter maps both upstream Graph 403 and 404 to an app-level 404, so that response alone cannot distinguish a missing photo from denied access.
+Profile text access is a separate permission check and is not required for this photo test. If the app maps multiple upstream errors to a missing-photo response, that fallback alone cannot distinguish a missing photo from denied access.
 
 Keep a private record of participating workspace copies so the registration owner can coordinate credential expiry, rotation, and test cleanup. Changing the shared credential affects every recipient; each workspace copy must be updated when it is rotated.
 
@@ -46,4 +46,3 @@ Keep a private record of participating workspace copies so the registration owne
 
 - [Databricks Apps secret resources](https://docs.databricks.com/aws/en/dev-tools/databricks-apps/secrets) — resource injection and scope-level permissions.
 - [Microsoft Graph: get profilePhoto](https://learn.microsoft.com/en-us/graph/api/profilephoto-get?view=graph-rest-1.0) — application permissions and photo endpoint.
-- [Recorded dev connection](hawaii-dev-graph-secret-connection-prompt.md) and [app README](../../metric-view-hub/README.md#microsoft-profile-proof) — repository-specific evidence and limits.

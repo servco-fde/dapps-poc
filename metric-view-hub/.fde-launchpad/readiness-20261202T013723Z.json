@@ -1,0 +1,74 @@
+{
+  "project": "metric-view-hub",
+  "repository": "/Users/robertodelgado/dvaa/dapps-poc/metric-view-hub",
+  "local_toolchain": "pass",
+  "provisioning_readiness": "needs_review",
+  "cloud_identity": "not_run",
+  "deployment_authority": "not_run",
+  "checks": [
+    {
+      "id": "local-toolchain",
+      "status": "pass",
+      "evidence": "macOS; Node 24.12.0, Git 2.39.5, npm 11.6.2, pnpm 10.34.5, Databricks CLI 1.16.1; existing app dependencies; app uses npm with package-lock.json.",
+      "owner": "FDE",
+      "blocker": "",
+      "next_action": ""
+    },
+    {
+      "id": "repository",
+      "status": "pass",
+      "evidence": "main at f06c63b07d5d12fca5c13bcdceb0bf7af90333e7 with local edits. App changes are README.md, databricks.yml and untracked .vscode/. Pinned reference commit 29681973b275f2a642ee174a0909d6c75207cc26 is present locally.",
+      "owner": "FDE",
+      "blocker": "",
+      "next_action": ""
+    },
+    {
+      "id": "azure-cli",
+      "status": "pass",
+      "evidence": "Azure CLI 2.65.0 version probe succeeded with temporary AZURE_CONFIG_DIR. Default config session write is blocked in the sandbox.",
+      "owner": "FDE",
+      "blocker": "",
+      "next_action": ""
+    },
+    {
+      "id": "databricks-guidance",
+      "status": "pass",
+      "evidence": "Databricks Core and Apps skills installed. Developer Hub documentation MCP index responded.",
+      "owner": "FDE",
+      "blocker": "",
+      "next_action": ""
+    },
+    {
+      "id": "provisioning-helper",
+      "status": "needs_review",
+      "evidence": "Review skill and rule pack available. Separate application provisioning skill and generated phase outputs were not located in the harness.",
+      "owner": "FDE / skill owner",
+      "blocker": "Provisioning provenance unavailable.",
+      "next_action": "Provide generated outputs and helper version."
+    },
+    {
+      "id": "workspace-identity",
+      "status": "not_run",
+      "evidence": "README and bundle document development. Retained BA target is retired.",
+      "owner": "FDE",
+      "blocker": "Workspace and profile were unconfirmed for live assessment.",
+      "next_action": "Confirm the intended workspace and profile before a read-only identity check."
+    },
+    {
+      "id": "azure-devops-identity",
+      "status": "not_run",
+      "evidence": "Local remotes use GitHub.",
+      "owner": "FDE / App Dev",
+      "blocker": "Approved Azure DevOps project and branch unconfirmed.",
+      "next_action": "Identify the project, repository and branch for access and metadata checks."
+    },
+    {
+      "id": "deployment-authority",
+      "status": "not_run",
+      "evidence": "Local tooling and configuration were verified.",
+      "owner": "Release owner",
+      "blocker": "Deployment identity, authority and approval were unavailable.",
+      "next_action": "Supply target-specific approval and workload identity evidence."
+    }
+  ]
+}

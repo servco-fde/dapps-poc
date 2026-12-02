@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router';
 import {
   Badge,
@@ -10,12 +9,6 @@ import {
   CardTitle,
   LineChart,
   Skeleton,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Label,
   Empty,
   EmptyDescription,
   type MetricViewColumnDisplay,
@@ -28,13 +21,12 @@ import {
 } from '@databricks/appkit-ui/react';
 import { formatLabel, formatValue } from '@databricks/appkit-ui/js';
 import { BookOpen, Database, ShieldCheck } from 'lucide-react';
-import metricDefinitions from '../../../config/metric-views/definitions.json';
 import metricMetadata from '../../../config/metric-views/metadata.generated.json';
 import { DOCUMENTATION_ROUTES, DOCUMENTATION_SECTION_IDS } from '../content/documentation';
+import { metricViews, useActiveMetricView, type MetricViewKey } from '../lib/metric-views';
 
 const examples = {
   auto_retail: {
-    label: 'Auto Retail',
     title: 'Auto Retail sales and F&I performance',
     description:
       'Governed dealership sales, gross-profit, and product-penetration metrics queried as the signed-in user.',
@@ -59,7 +51,6 @@ const examples = {
     },
   },
   sample_orders: {
-    label: 'Sample Orders',
     title: 'Sample Orders sales performance',
     description: 'Governed sample order revenue, customer activity, and market segments queried as the signed-in user.',
     coverage: 'Sample orders from January 1995 onward',
@@ -84,9 +75,7 @@ const examples = {
   },
 } as const;
 
-type ExampleKey = keyof typeof examples;
-
-const kpiFormats: Record<ExampleKey, Record<string, string>> = {
+const kpiFormats: Record<MetricViewKey, Record<string, string>> = {
   auto_retail: {
     gpvr: '$#,##0.00',
     finance_penetration: '0.0%',
@@ -156,30 +145,9 @@ function SampleOrdersExample() {
 }
 
 export function MetricCatalogPage() {
-  const [metricKey, setMetricKey] = useState<ExampleKey>('auto_retail');
+  const { metricKey } = useActiveMetricView();
   return (
     <div className="servco-page mx-auto max-w-7xl space-y-6">
-      <div className="space-y-2">
-        <Label htmlFor="metric-view-selector">Metric view</Label>
-        <Select
-          value={metricKey}
-          onValueChange={(value) => {
-            if (value === 'auto_retail' || value === 'sample_orders') setMetricKey(value);
-          }}
-        >
-          <SelectTrigger id="metric-view-selector" className="w-full sm:w-80">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.entries(examples).map(([key, example]) => (
-              <SelectItem key={key} value={key}>
-                {example.label}
-                {key === 'sample_orders' ? ' · Not Servco data' : ''}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
       {metricKey === 'auto_retail' ? <AutoRetailExample /> : <SampleOrdersExample />}
     </div>
   );
@@ -191,7 +159,7 @@ function MetricExample({
   breakdown,
   trend,
 }: {
-  metricKey: ExampleKey;
+  metricKey: MetricViewKey;
   summary: UseMetricViewResult;
   breakdown: UseMetricViewResult;
   trend: UseMetricViewResult;
@@ -221,7 +189,7 @@ function MetricExample({
               className="border-primary-foreground/40 bg-primary-foreground/10 text-primary-foreground"
             >
               <Link to={`${DOCUMENTATION_ROUTES.fde}#${DOCUMENTATION_SECTION_IDS.domainData}`}>
-                {example.label} · example domain
+                {metricViews[metricKey].label} · example domain
               </Link>
             </Badge>
             <Badge
@@ -244,7 +212,7 @@ function MetricExample({
               to={`${DOCUMENTATION_ROUTES.fde}#${DOCUMENTATION_SECTION_IDS.governedMetrics}`}
               className="servco-hero-code inline-block rounded px-2.5 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground"
             >
-              <code className="break-all">{metricDefinitions.metricViews[metricKey].source}</code>
+              <code className="break-all">{metricViews[metricKey].source}</code>
             </Link>
           </div>
         </div>

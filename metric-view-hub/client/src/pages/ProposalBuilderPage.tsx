@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import {
   Button,
@@ -19,13 +19,14 @@ import {
 } from '@databricks/appkit-ui/react';
 import { Plus, Trash2 } from 'lucide-react';
 import { apiRequest } from '../lib/api';
+import { metricViews, useActiveMetricView, type MetricViewKey } from '../lib/metric-views';
 import type { DraftDimension, DraftMeasure, ProposalDraft } from '../lib/types';
 
-const initialDraft: ProposalDraft = {
+const autoRetailDraft: ProposalDraft = {
   title: '',
-  businessArea: 'Auto Retail',
+  businessArea: metricViews.auto_retail.label,
   changeType: 'change_existing',
-  targetMetricView: 'hawaii_prod.testing.vw__metrics_test',
+  targetMetricView: metricViews.auto_retail.source,
   targetName: 'hawaii_dev.testing.vw__metrics_test_candidate',
   sourceFqn: 'hawaii_prod.testing.tbl__primary__auto_retail__vehicle_deal',
   purpose: '',
@@ -52,12 +53,37 @@ const initialDraft: ProposalDraft = {
   desiredDate: '',
 };
 
+const sampleOrdersDraft: ProposalDraft = {
+  ...autoRetailDraft,
+  businessArea: metricViews.sample_orders.label,
+  targetMetricView: metricViews.sample_orders.source,
+  targetName: '',
+  sourceFqn: '',
+  dimensions: [{ clientId: 'initial-dimension', name: '', expression: '', description: '' }],
+  measures: [{ clientId: 'initial-measure', name: '', expression: '', description: '', format: 'number' }],
+};
+
+const initialCriteria = [{ id: 'initial-criterion', value: '' }];
+
 export function ProposalBuilderPage() {
+  const { metricKey } = useActiveMetricView();
+  return <ProposalForm key={metricKey} metricKey={metricKey} />;
+}
+
+function ProposalForm({ metricKey }: { metricKey: MetricViewKey }) {
+  const { setDraftStatus } = useActiveMetricView();
   const navigate = useNavigate();
+  const initialDraft = metricKey === 'auto_retail' ? autoRetailDraft : sampleOrdersDraft;
   const [draft, setDraft] = useState<ProposalDraft>(initialDraft);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [criteriaRows, setCriteriaRows] = useState([{ id: 'initial-criterion', value: '' }]);
+  const [criteriaRows, setCriteriaRows] = useState(initialCriteria);
+  const isEdited = draft !== initialDraft || criteriaRows !== initialCriteria;
+
+  useLayoutEffect(() => {
+    setDraftStatus(submitting ? 'submitting' : isEdited ? 'editing' : 'pristine');
+    return () => setDraftStatus('pristine');
+  }, [isEdited, setDraftStatus, submitting]);
 
   const setField = <K extends keyof ProposalDraft>(key: K, value: ProposalDraft[K]) => {
     setDraft((current) => ({ ...current, [key]: value }));
@@ -134,7 +160,7 @@ export function ProposalBuilderPage() {
               minLength={3}
               value={draft.title}
               onChange={(event) => setField('title', event.target.value)}
-              placeholder="Add service-contract revenue and penetration"
+              placeholder="Summarize the proposed metric change"
             />
           </div>
           <div className="space-y-2">
@@ -282,7 +308,7 @@ export function ProposalBuilderPage() {
                   required
                   value={dimension.name}
                   onChange={(event) => updateDimension(index, 'name', event.target.value)}
-                  placeholder="Sale Month"
+                  placeholder="Dimension name"
                 />
               </div>
               <div className="space-y-2">
@@ -291,7 +317,7 @@ export function ProposalBuilderPage() {
                   required
                   value={dimension.expression}
                   onChange={(event) => updateDimension(index, 'expression', event.target.value)}
-                  placeholder="DATE_TRUNC('MONTH', sale_date)"
+                  placeholder="Column or SQL expression"
                 />
               </div>
               <Button
@@ -357,7 +383,7 @@ export function ProposalBuilderPage() {
                   required
                   value={measure.name}
                   onChange={(event) => updateMeasure(index, 'name', event.target.value)}
-                  placeholder="Deal Count"
+                  placeholder="Measure name"
                 />
               </div>
               <div className="space-y-2">
@@ -442,7 +468,7 @@ export function ProposalBuilderPage() {
                     rows.map((item, itemIndex) => (itemIndex === index ? { ...item, value: event.target.value } : item))
                   )
                 }
-                placeholder="Example: GPVR matches the approved finance report within 0.5%."
+                placeholder="State the expected result and how to verify it."
               />
               <Button
                 type="button"

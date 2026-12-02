@@ -7,15 +7,25 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Skeleton,
 } from '@databricks/appkit-ui/react';
 import { ArrowRight, BookOpen, Plus } from 'lucide-react';
 import { DOCUMENTATION_ROUTES, DOCUMENTATION_SECTION_IDS } from '../content/documentation';
 import { StatusBadge } from '../components/StatusBadge';
 import { apiRequest } from '../lib/api';
+import { metricViews, useActiveMetricView } from '../lib/metric-views';
 import type { ProposalSummary } from '../lib/types';
 
 export function ProposalListPage() {
+  const { metricKey } = useActiveMetricView();
+  const view = metricViews[metricKey];
+  const [showAll, setShowAll] = useState(false);
   const [proposals, setProposals] = useState<ProposalSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +36,10 @@ export function ProposalListPage() {
       .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : 'Failed to load proposals'))
       .finally(() => setLoading(false));
   }, []);
+
+  const visibleProposals = showAll
+    ? proposals
+    : proposals.filter((proposal) => proposal.target_metric_view?.trim().toLowerCase() === view.source.toLowerCase());
 
   return (
     <div className="servco-page mx-auto max-w-6xl space-y-6">
@@ -48,6 +62,18 @@ export function ProposalListPage() {
           </Link>
         </Button>
       </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Label htmlFor="proposal-scope">Show proposals for</Label>
+        <Select value={showAll ? 'all' : 'active'} onValueChange={(value) => setShowAll(value === 'all')}>
+          <SelectTrigger id="proposal-scope" className="w-full sm:w-52">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="active">{view.label}</SelectItem>
+            <SelectItem value="all">All proposals</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
       {error && (
         <div className="rounded-md border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
           {error}
@@ -60,12 +86,14 @@ export function ProposalListPage() {
           ))}
         </div>
       )}
-      {!loading && proposals.length === 0 && (
+      {!loading && !error && visibleProposals.length === 0 && (
         <Card className="servco-section-card">
           <CardHeader>
             <CardTitle>No proposals yet</CardTitle>
             <CardDescription>
-              Create the first structured change request for the Auto Retail metric view.
+              {showAll
+                ? 'Create a structured change request to get started.'
+                : `There are no proposals for ${view.label}.`}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -76,7 +104,7 @@ export function ProposalListPage() {
         </Card>
       )}
       <div className="space-y-3">
-        {proposals.map((proposal) => (
+        {visibleProposals.map((proposal) => (
           <Link key={proposal.id} to={`/proposals/${proposal.id}`} className="block">
             <Card className="servco-list-card">
               <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">

@@ -94,7 +94,7 @@ export const APP_CAPABILITIES: readonly AppCapability[] = [
   {
     title: 'Discover governed metrics',
     description:
-      'Select Auto Retail or Sample Orders in the metric catalog to browse its headline measures, supported dimensions, trends, and governance context. The proposal builder starts with Auto Retail example values that you can edit.',
+      'Use the metric view selector in the app header to choose Auto Retail or Sample Orders. Your choice stays with you as you navigate or refresh this tab. The catalog shows that view’s measures, dimensions, and trends. Proposals opens for the active view, with an All proposals option, and new proposals start with the active view’s available defaults.',
   },
   {
     title: 'Describe a proposed change',

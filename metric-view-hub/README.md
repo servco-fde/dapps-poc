@@ -6,7 +6,7 @@ This is the working example in an FDE reference repository for composing and ada
 
 ## Architecture
 
-- **Governed reads:** The metric catalog selector offers Auto Retail (`hawaii_prod.testing.vw__metrics_test`, the default) and Sample Orders (`hawaii_dev.testing.vw__sample_orders_test`). Each uses AppKit `useMetricView` with user/OBO execution. Selecting an example switches its summaries, charts, source, and generated measure/dimension lists. Sample Orders shows order count, total revenue, unique customers, average order value, orders by market segment, and monthly revenue. Total Revenue and Avg Order Value KPI cards use dollar currency formatting with two decimal places. This is an app display choice; the view does not declare a currency format, and the monthly revenue chart retains source units.
+- **Governed reads:** The shared metric view selector offers Auto Retail (`hawaii_prod.testing.vw__metrics_test`, the default) and Sample Orders (`hawaii_dev.testing.vw__sample_orders_test`). Each uses AppKit `useMetricView` with user/OBO execution. Selecting an example switches its summaries, charts, source, and generated measure/dimension lists. Sample Orders shows order count, total revenue, unique customers, average order value, orders by market segment, and monthly revenue. Total Revenue and Avg Order Value KPI cards use dollar currency formatting with two decimal places. This is an app display choice; the view does not declare a currency format, and the monthly revenue chart retains source units.
 - **Identity:** Metric queries use on-behalf-of execution and the app declares the `sql` user API scope.
 - **Application roles:** Authenticated users are reviewers by default. Emails in the comma-separated `APP_ADMIN_EMAILS` setting are admins and can accept proposals.
 - **Collaboration state:** The AppKit Lakebase plugin stores proposals, immutable versions, comments, status transitions, and audit events in the app-owned `metric_hub` schema.
@@ -105,7 +105,7 @@ Starting the app restores its last successful deployment; it does not require an
 
 Workspace-specific identifiers live in `databricks.yml` target variables and resource bindings. Credentials belong only in local ignored environment files or platform-injected values.
 
-Metric-view bindings live in `config/metric-views/definitions.json`; regenerate their metadata/types after changing bindings. Each querying user needs Unity Catalog access to the selected view. Sample Orders has been verified in the development workspace; verify availability and user permissions separately before deploying it elsewhere. Catalog selection does not change the editable Auto Retail defaults in the proposal builder.
+Metric-view bindings live in `config/metric-views/definitions.json`; regenerate their metadata/types after changing bindings. Each querying user needs Unity Catalog access to the selected view. Sample Orders has been verified in the development workspace; verify availability and user permissions separately before deploying it elsewhere. The active view persists through navigation and refresh in the current tab. Proposals opens scoped to that view, with an All proposals option. New proposals start with the active view’s available defaults.
 
 ## Hawaii BA deployment target
 

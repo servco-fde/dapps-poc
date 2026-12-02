@@ -131,7 +131,7 @@ export function ProposalDetailPage() {
       <Button asChild variant="ghost" size="sm">
         <Link to="/proposals">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          All proposals
+          Back to proposals
         </Link>
       </Button>
       {error && (
@@ -155,9 +155,20 @@ export function ProposalDetailPage() {
             <h2 className="servco-page-title">{proposal.title}</h2>
             <p className="mt-2 max-w-3xl text-muted-foreground">{proposal.purpose}</p>
           </div>
-          <code className="inline-block max-w-full whitespace-normal rounded bg-muted px-2 py-1 text-sm">
-            {proposal.target_name}
-          </code>
+          <dl className="space-y-1 text-sm">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <dt className="text-muted-foreground">Metric view</dt>
+              <dd className="min-w-0">
+                <code className="break-all rounded bg-muted px-2 py-1">{proposal.target_metric_view}</code>
+              </dd>
+            </div>
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <dt className="text-muted-foreground">Candidate</dt>
+              <dd className="min-w-0">
+                <code className="break-all rounded bg-muted px-2 py-1">{proposal.target_name}</code>
+              </dd>
+            </div>
+          </dl>
         </div>
         <div className="flex flex-wrap gap-2">
           {allowedActions.map((action) => (

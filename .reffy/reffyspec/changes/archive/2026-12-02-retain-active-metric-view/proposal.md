@@ -14,9 +14,9 @@ After selecting Sample Orders, users who leave the catalog and return see Auto R
 
 ## Impact
 
-- Modify [sample-orders-catalog](../../specs/sample-orders-catalog/spec.md) and [in-app-reference-documentation](../../specs/in-app-reference-documentation/spec.md), and add requirements for shared selection and proposal context.
+- Modify [sample-orders-catalog](../../../specs/sample-orders-catalog/spec.md) and [in-app-reference-documentation](../../../specs/in-app-reference-documentation/spec.md), and add requirements for shared selection and proposal context.
 - Update the shared layout, catalog, proposal list and builder, and in-app guide. Use existing proposal targets, server authorization, and signed-in-user analytics.
 
 ## Reffy References
 
-- [`metric-view-hub-active-metric-view.md`](../../../artifacts/metric-view-hub-active-metric-view.md) — deployed navigation feedback, proposed scope, and test walkthrough.
+- [`metric-view-hub-active-metric-view.md`](../../../../artifacts/metric-view-hub-active-metric-view.md) — deployed navigation feedback, proposed scope, and test walkthrough.

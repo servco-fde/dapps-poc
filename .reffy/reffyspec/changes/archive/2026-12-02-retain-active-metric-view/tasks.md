@@ -15,4 +15,6 @@
 - [x] 3.1 Add regression coverage for navigation and refresh, invalid tab state, explicit switch back to Auto Retail, and view-specific results when queries complete out of order.
 - [x] 3.2 Cover proposal scopes, unmatched targets, record links, Sample Orders defaults, and both draft-switch choices. Run lint, type checks, tests, and build.
 - [x] 3.3 Run the walkthrough against the full-stack local app and verify that each view returns live KPI data.
-- [ ] 3.4 Verify governed analytics under browser-user authorization in a deployed test session after local review and deployment approval.
+- [x] 3.4 Verify governed analytics under browser-user authorization in a deployed test session after local review and deployment approval.
+
+Deployment `01f1ee9c76fa117fb4712e44ee3ea340` succeeded in Hawaii development. The authenticated browser loaded four KPI cards in each view and retained Sample Orders through proposal navigation and refresh. The health, identity, and proposal endpoints returned HTTP 200.
